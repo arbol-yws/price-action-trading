@@ -45,8 +45,10 @@ def main():
 
             for signal in scan(date=args.date):
                 # 方向过滤
-                if args.direction and not signal["pattern"].startswith(args.direction):
-                    continue
+                if args.direction:
+                    prefix = "看涨" if args.direction == "bullish" else "看跌"
+                    if not signal["pattern"].startswith(prefix):
+                        continue
 
                 # 写入 CSV
                 row = [
