@@ -73,7 +73,7 @@ def scan(date: str = None, lookback_days: int = 30) -> Iterator[dict]:
                     "date": last["date"],
                     "code": code,
                     "name": name,
-                    "pattern": f"{pinbar}_pinbar",
+                    "pattern": "看涨pinbar" if pinbar == "bullish" else "看跌pinbar",
                     "close": last["close"],
                     "volume": last["volume"],
                     "details": {
@@ -89,7 +89,7 @@ def scan(date: str = None, lookback_days: int = 30) -> Iterator[dict]:
                     "date": last["date"],
                     "code": code,
                     "name": name,
-                    "pattern": f"{engulfing}_engulfing",
+                    "pattern": "看涨吞没" if engulfing == "bullish" else "看跌吞没",
                     "close": last["close"],
                     "volume": last["volume"],
                     "details": {},
