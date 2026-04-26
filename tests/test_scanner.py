@@ -21,7 +21,7 @@ class TestScanner:
              "open": 10.1, "high": 10.2, "low": 9.0, "close": 10.15, "volume": 200},
         ])
 
-        results = scan(date="2026-04-25")
+        results = list(scan(date="2026-04-25"))
         assert len(results) >= 1
         assert any(r["pattern"] == "bullish_pinbar" for r in results)
         assert results[0]["code"] == "sh.600000"
@@ -41,7 +41,7 @@ class TestScanner:
              "open": 10.0, "high": 10.6, "low": 9.9, "close": 10.5, "volume": 200},
         ])
 
-        results = scan(date="2026-04-25")
+        results = list(scan(date="2026-04-25"))
         assert any(r["pattern"] == "bullish_engulfing" for r in results)
 
     @patch("src.scanner.get_kline")
@@ -54,5 +54,5 @@ class TestScanner:
             columns=["date", "code", "open", "high", "low", "close", "volume"]
         )
 
-        results = scan(date="2026-04-25")
+        results = list(scan(date="2026-04-25"))
         assert results == []
