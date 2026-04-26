@@ -1,6 +1,8 @@
 import logging
 from datetime import datetime, timedelta
 
+from typing import Iterator
+
 import baostock as bs
 
 from src.data.provider import get_all_stocks, get_kline
@@ -10,7 +12,7 @@ from src.patterns.engulfing import detect_engulfing
 logger = logging.getLogger(__name__)
 
 
-def scan(date: str = None, lookback_days: int = 30) -> list[dict]:
+def scan(date: str = None, lookback_days: int = 30) -> Iterator[dict]:
     """扫描全市场，检测 Pinbar 和吞没形态。
 
     Args:
@@ -18,7 +20,7 @@ def scan(date: str = None, lookback_days: int = 30) -> list[dict]:
         lookback_days: 往前拉取K线天数
 
     Returns:
-        命中信号的列表
+        命中信号的生成器
     """
     if date is None:
         date = datetime.now().strftime("%Y-%m-%d")
@@ -32,7 +34,6 @@ def scan(date: str = None, lookback_days: int = 30) -> list[dict]:
         stocks = get_all_stocks(date)
         logger.info(f"共获取 {len(stocks)} 只股票")
 
-        results = []
         for i, stock in enumerate(stocks):
             code = stock["code"]
             name = stock.get("code_name", "")
@@ -68,7 +69,7 @@ def scan(date: str = None, lookback_days: int = 30) -> list[dict]:
                 else:
                     shadow = last["high"] - max(last["open"], last["close"])
 
-                results.append({
+                yield {
                     "date": last["date"],
                     "code": code,
                     "name": name,
@@ -79,12 +80,12 @@ def scan(date: str = None, lookback_days: int = 30) -> list[dict]:
                         "body_ratio": round(body / total_range, 3) if total_range > 0 else 0,
                         "shadow_ratio": round(shadow / body, 2) if body > 0 else 0,
                     },
-                })
+                }
 
             # 吞没检测
             engulfing = detect_engulfing(prev_row, last_row)
             if engulfing:
-                results.append({
+                yield {
                     "date": last["date"],
                     "code": code,
                     "name": name,
@@ -92,9 +93,8 @@ def scan(date: str = None, lookback_days: int = 30) -> list[dict]:
                     "close": last["close"],
                     "volume": last["volume"],
                     "details": {},
-                })
+                }
 
-        logger.info(f"扫描完成，共发现 {len(results)} 个信号")
-        return results
+        logger.info("扫描完成")
     finally:
         bs.logout()
