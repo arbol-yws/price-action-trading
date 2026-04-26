@@ -23,7 +23,7 @@ class TestScanner:
 
         results = list(scan(date="2026-04-25"))
         assert len(results) >= 1
-        assert any(r["pattern"] == "bullish_pinbar" for r in results)
+        assert any(r["pattern"] == "看涨pinbar" for r in results)
         assert results[0]["code"] == "sh.600000"
 
     @patch("src.scanner.get_kline")
@@ -42,7 +42,7 @@ class TestScanner:
         ])
 
         results = list(scan(date="2026-04-25"))
-        assert any(r["pattern"] == "bullish_engulfing" for r in results)
+        assert any(r["pattern"] == "看涨吞没" for r in results)
 
     @patch("src.scanner.get_kline")
     @patch("src.scanner.get_all_stocks")
