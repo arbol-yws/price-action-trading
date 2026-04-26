@@ -30,7 +30,7 @@ def main():
         scan_date = args.date or datetime.now().strftime("%Y-%m-%d")
         os.makedirs("output", exist_ok=True)
         output_path = f"output/scan_{scan_date}.csv"
-        headers = ["日期", "代码", "名称", "形态", "收盘价", "成交量"]
+        headers = ["日期", "代码", "名称", "形态", "收盘价", "成交量", "振幅%"]
 
         print(f"开始扫描 {scan_date} 的信号...")
         print(f"结果将实时保存到: {output_path}")
@@ -57,13 +57,14 @@ def main():
                     signal["name"],
                     signal["pattern"],
                     signal["close"],
-                    signal["volume"]
+                    signal["volume"],
+                    signal["amplitude"]
                 ]
                 writer.writerow(row)
                 f.flush()
 
                 # 实时打印到控制台 (简单反馈)
-                print(f"发现信号: {signal['code']} {signal['name']} ({signal['pattern']})")
+                print(f"发现信号: {signal['code']} {signal['name']} ({signal['pattern']}) 振幅: {signal['amplitude']}%")
 
                 if args.format == "table":
                     signals_list.append(row)
