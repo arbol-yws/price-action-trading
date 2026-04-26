@@ -5,8 +5,6 @@ import os
 import sys
 from datetime import datetime
 
-from tabulate import tabulate
-
 from src.scanner import scan
 
 
@@ -17,7 +15,6 @@ def main():
     scan_parser = subparsers.add_parser("scan", help="扫描全市场形态信号")
     scan_parser.add_argument("--date", type=str, default=None, help="扫描日期 YYYY-MM-DD（默认今天）")
     scan_parser.add_argument("--direction", choices=["bullish", "bearish"], default=None, help="只显示指定方向信号")
-    scan_parser.add_argument("--format", choices=["table", "csv"], default="table", help="输出格式（默认 table）")
 
     args = parser.parse_args()
 
@@ -28,38 +25,46 @@ def main():
     if args.command == "scan":
         logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
-        results = scan(date=args.date)
-
-        if args.direction:
-            results = [r for r in results if r["pattern"].startswith(args.direction)]
-
-        if not results:
-            print("未发现符合条件的信号。")
-            return
-
-        # 输出 table
-        table_data = [
-            [r["date"], r["code"], r["name"], r["pattern"], r["close"], r["volume"]]
-            for r in results
-        ]
-        headers = ["日期", "代码", "名称", "形态", "收盘价", "成交量"]
-
-        if args.format == "table":
-            print(tabulate(table_data, headers=headers, tablefmt="grid"))
-        elif args.format == "csv":
-            writer = csv.writer(sys.stdout)
-            writer.writerow(headers)
-            writer.writerows(table_data)
-
-        # 自动保存 CSV
         scan_date = args.date or datetime.now().strftime("%Y-%m-%d")
         os.makedirs("output", exist_ok=True)
         output_path = f"output/scan_{scan_date}.csv"
-        with open(output_path, "w", newline="", encoding="utf-8-sig") as f:
+        headers = ["日期", "代码", "名称", "形态", "收盘价", "成交量"]
+
+        print(f"开始扫描 {scan_date} 的信号...")
+        print(f"结果将实时保存到: {output_path}")
+
+        count = 0
+        with open(output_path, "a", newline="", encoding="utf-8-sig") as f:
             writer = csv.writer(f)
-            writer.writerow(headers)
-            writer.writerows(table_data)
-        print(f"\n结果已保存到 {output_path}")
+            # 如果文件是空的，写入表头
+            if f.tell() == 0:
+                writer.writerow(headers)
+
+            for signal in scan(date=args.date):
+                # 方向过滤
+                if args.direction and not signal["pattern"].startswith(args.direction):
+                    continue
+
+                # 写入 CSV
+                row = [
+                    signal["date"],
+                    signal["code"],
+                    signal["name"],
+                    signal["pattern"],
+                    signal["close"],
+                    signal["volume"]
+                ]
+                writer.writerow(row)
+                f.flush()
+
+                # 实时打印到控制台
+                print(f"发现信号: {signal['code']} {signal['name']} ({signal['pattern']})")
+                count += 1
+
+        if count > 0:
+            print(f"\n扫描完成，共发现 {count} 个信号。")
+        else:
+            print("\n扫描完成，未发现符合条件的信号。")
 
 
 if __name__ == "__main__":
