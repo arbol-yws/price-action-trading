@@ -51,7 +51,7 @@ def get_kline(code: str, start_date: str, end_date: str) -> pd.DataFrame:
     """
     rs = bs.query_history_k_data_plus(
         code=code,
-        fields="date,code,open,high,low,close,volume",
+        fields="date,code,open,high,low,close,preclose,volume",
         start_date=start_date,
         end_date=end_date,
         frequency="d",
@@ -62,9 +62,9 @@ def get_kline(code: str, start_date: str, end_date: str) -> pd.DataFrame:
         data_list.append(rs.get_row_data())
 
     if not data_list:
-        return pd.DataFrame(columns=["date", "code", "open", "high", "low", "close", "volume"])
+        return pd.DataFrame(columns=["date", "code", "open", "high", "low", "close", "preclose", "volume"])
 
     df = pd.DataFrame(data_list, columns=rs.fields)
-    for col in ["open", "high", "low", "close", "volume"]:
+    for col in ["open", "high", "low", "close", "preclose", "volume"]:
         df[col] = pd.to_numeric(df[col], errors="coerce")
     return df

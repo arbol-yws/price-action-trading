@@ -50,9 +50,9 @@ class TestGetKline:
     def test_returns_dataframe_with_float_columns(self, mock_bs):
         mock_rs = MagicMock()
         mock_rs.error_code = "0"
-        mock_rs.fields = ["date", "code", "open", "high", "low", "close", "volume"]
+        mock_rs.fields = ["date", "code", "open", "high", "low", "close", "preclose", "volume"]
         rows = [
-            ["2026-04-25", "sh.600000", "10.0", "10.5", "9.8", "10.3", "1000000"],
+            ["2026-04-25", "sh.600000", "10.0", "10.5", "9.8", "10.3", "9.9", "1000000"],
         ]
         call_count = [0]
 
@@ -70,3 +70,6 @@ class TestGetKline:
         assert len(df) == 1
         assert df.iloc[0]["open"] == 10.0
         assert isinstance(df.iloc[0]["open"], float)
+        assert "preclose" in df.columns
+        assert df.iloc[0]["preclose"] == 9.9
+        assert isinstance(df.iloc[0]["preclose"], float)
