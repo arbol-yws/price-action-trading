@@ -53,6 +53,12 @@ def scan(date: str = None, lookback_days: int = 30) -> Iterator[dict]:
             last = df.iloc[-1]
             prev = df.iloc[-2]
 
+            # 计算振幅
+            high = last["high"]
+            low = last["low"]
+            preclose = last["preclose"]
+            amplitude = round((high - low) / preclose * 100, 2) if preclose > 0 else 0.0
+
             last_row = {"open": last["open"], "high": last["high"],
                         "low": last["low"], "close": last["close"]}
             prev_row = {"open": prev["open"], "high": prev["high"],
@@ -76,6 +82,7 @@ def scan(date: str = None, lookback_days: int = 30) -> Iterator[dict]:
                     "pattern": "看涨pinbar" if pinbar == "bullish" else "看跌pinbar",
                     "close": last["close"],
                     "volume": last["volume"],
+                    "amplitude": amplitude,
                     "details": {
                         "body_ratio": round(body / total_range, 3) if total_range > 0 else 0,
                         "shadow_ratio": round(shadow / body, 2) if body > 0 else 0,
@@ -92,6 +99,7 @@ def scan(date: str = None, lookback_days: int = 30) -> Iterator[dict]:
                     "pattern": "看涨吞没" if engulfing == "bullish" else "看跌吞没",
                     "close": last["close"],
                     "volume": last["volume"],
+                    "amplitude": amplitude,
                     "details": {},
                 }
 
